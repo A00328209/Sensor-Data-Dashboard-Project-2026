@@ -17,7 +17,7 @@ import com.sensordashboard.data.SensorDataStore;
 import com.sensordashboard.model.SensorReading;
 import com.sensordashboard.model.Unit;
 
-/**
+/*
  * Draws a line graph of the latest readings from one sensor, in the unit the user chose
  * It redraws every second so new readings appear automatically
  *

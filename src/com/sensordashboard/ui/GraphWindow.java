@@ -14,8 +14,8 @@ import com.sensordashboard.data.SensorDataStore;
 import com.sensordashboard.model.SensorReading;
 import com.sensordashboard.model.Unit;
 
-/**
- * The main window: choose a sensor and a unit at the top, and see its graph below.
+/*
+ * The main window: choose a sensor and a unit at the top, and see its graph below
  *
  * Jira: SDD-2 - Display sensor data on a graph
  */
@@ -59,7 +59,7 @@ public class GraphWindow extends JFrame {
         }
     }
 
-    /** When a new sensor is chosen, offer only the units that sensor can be shown in. */
+    // When a new sensor is chosen, offer only the units that sensor can be shown in
     private void sensorChanged() {
         String key = (String) sensorBox.getSelectedItem();
         Unit sensorUnit = null;

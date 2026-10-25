@@ -3,7 +3,7 @@ package com.sensordashboard.model;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
+/*
  * The units the graph can show, and how to convert between them.
  * Temperature: Celsius and Fahrenheit. Pressure: bar and psi.
  *
@@ -18,9 +18,9 @@ public enum Unit {
 
     private static final double PSI_PER_BAR = 14.5038;
 
-    private final String label;   // shown on screen
-    private final String code;    // what a device sends
-    private final String type;    // only units of the same type can be converted
+    private final String label; // shown on screen
+    private final String code; // what a device sends
+    private final String type; // only units of the same type can be converted
 
     Unit(String label, String code, String type) {
         this.label = label;
@@ -28,7 +28,7 @@ public enum Unit {
         this.type = type;
     }
 
-    /** Finds the unit a device sent, e.g. "C" or "bar". Returns null if it is not known. */
+    // Finds the unit a device sent, e.g. "C" or "bar". Returns null if it is not known
     public static Unit fromCode(String code) {
         for (Unit unit : values()) {
             if (unit.code.equalsIgnoreCase(code)) {
@@ -38,7 +38,7 @@ public enum Unit {
         return null;
     }
 
-    /** Returns the units this one can be converted to, e.g. C gives C and F. */
+    // Returns the units this one can be converted to, e.g. C gives C and F
     public List<Unit> compatibleUnits() {
         List<Unit> result = new ArrayList<Unit>();
         for (Unit unit : values()) {
@@ -49,7 +49,7 @@ public enum Unit {
         return result;
     }
 
-    /** Converts a value in this unit into another unit of the same type. */
+    // Converts a value in this unit into another unit of the same type
     public double convert(double value, Unit target) {
         if (this == target) {
             return value;

@@ -1,6 +1,6 @@
 package com.sensordashboard.model;
 
-/**
+/*
  * One value sent by a sensor on a device, e.g. the boiler temperature from an ESP32.
  *
  * Devices send one reading per line in this format:
@@ -26,7 +26,7 @@ public class SensorReading {
     }
 
     /**
-     * Turns a line of text from a device into a SensorReading.
+     * Turns a line of text from a device into a SensorReading
      *
      * @throws IllegalArgumentException if the line is not in the format DEVICE,SENSOR,VALUE,UNIT
      */
@@ -45,7 +45,7 @@ public class SensorReading {
                 System.currentTimeMillis());
     }
 
-    /** Identifies one sensor on one device, e.g. "esp32-boiler / temperature". */
+    // Identifies one sensor on one device, e.g. "esp32-boiler / temperature"
     public String getSensorKey() {
         return deviceName + " / " + sensorName;
     }

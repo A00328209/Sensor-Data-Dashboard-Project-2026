@@ -6,11 +6,11 @@ import com.sensordashboard.data.SensorDataStore;
 import com.sensordashboard.network.SensorServer;
 import com.sensordashboard.ui.GraphWindow;
 
-/**
- * Starts the Sensor Dashboard. Run this class as a Java Application.
+/*
+ * Starts the Sensor Dashboard
  *
  * Devices send readings to the SensorServer, which saves them in the
- * SensorDataStore, and the GraphWindow draws them.
+ * SensorDataStore, and the GraphWindow draws them
  */
 public class SensorDashboardApp {
 

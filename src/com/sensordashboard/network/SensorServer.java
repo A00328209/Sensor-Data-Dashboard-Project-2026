@@ -9,11 +9,11 @@ import java.net.Socket;
 import com.sensordashboard.data.SensorDataStore;
 import com.sensordashboard.model.SensorReading;
 
-/**
- * Waits for devices (ESP32, Arduino with WiFi, or the TestSensorSender) to connect
- * over the network and send readings, one per line.
+/*
+ * Waits for devices to connect
+ * over the network and send readings, one per line
  *
- * Each device gets its own thread, so several devices can send data at once.
+ * Each device gets its own thread, so several devices can send data at once
  *
  * Jira: SDD-1 - Take in sensor data
  */
@@ -27,7 +27,7 @@ public class SensorServer {
         this.store = store;
     }
 
-    /** Starts listening in the background. */
+    // Starts listening in the background
     public void start() {
         new Thread(this::acceptDevices).start();
     }
@@ -46,7 +46,7 @@ public class SensorServer {
         }
     }
 
-    /** Reads lines from one device until it disconnects. */
+    // Reads lines from one device until it disconnects
     private void readFromDevice(Socket device) {
         System.out.println("Device connected: " + device.getInetAddress().getHostAddress());
         try (BufferedReader in = new BufferedReader(new InputStreamReader(device.getInputStream()))) {
@@ -61,7 +61,7 @@ public class SensorServer {
                 }
             }
         } catch (IOException e) {
-            // device disconnected
+            //device disconnected
         }
         System.out.println("Device disconnected");
     }
