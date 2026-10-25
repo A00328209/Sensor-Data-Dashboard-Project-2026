@@ -1,0 +1,6 @@
+# Eclipse build output
+bin/
+*.class
+
+# Eclipse workspace metadata
+.metadata/
