@@ -6,6 +6,7 @@ import java.awt.Font;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.RenderingHints;
+import java.awt.Stroke;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.List;
@@ -13,27 +14,34 @@ import java.util.List;
 import javax.swing.JPanel;
 import javax.swing.Timer;
 
+import com.sensordashboard.alerts.ThresholdMonitor;
 import com.sensordashboard.data.SensorDataStore;
 import com.sensordashboard.model.SensorReading;
+import com.sensordashboard.model.Threshold;
 import com.sensordashboard.model.Unit;
 
 /*
  * Draws a line graph of the latest readings from one sensor, in the unit the user chose
  * It redraws every second so new readings appear automatically
+ * If limits are set, they are drawn as red dashed lines and readings outside them are red
  *
  * Jira: SDD-2 - Display sensor data on a graph
+ * Jira: SDD-4 - Limits and thresholds for live sensor readings
  */
 public class GraphPanel extends JPanel {
 
     private static final int MAX_POINTS = 60; // how many of the latest readings to show
     private static final int MARGIN = 60; // space for the axis labels
+    private static final Color LIMIT_COLOR = new Color(204, 0, 0);
 
     private final SensorDataStore store;
+    private final ThresholdMonitor monitor;
     private String sensorKey;  // which sensor to draw
     private Unit displayUnit;  // which unit to draw it in (null = as received)
 
-    public GraphPanel(SensorDataStore store) {
+    public GraphPanel(SensorDataStore store, ThresholdMonitor monitor) {
         this.store = store;
+        this.monitor = monitor;
         setBackground(Color.WHITE);
         new Timer(1000, e -> repaint()).start();
     }
@@ -69,12 +77,26 @@ public class GraphPanel extends JPanel {
         }
         String unitLabel = displayUnit != null ? displayUnit.toString() : readings.get(0).getUnit();
 
+        // Limits for this sensor, in the chosen unit (null if not set)
+        Threshold threshold = monitor.getThreshold(sensorKey);
+        Double low = threshold != null ? threshold.getLow(displayUnit) : null;
+        Double high = threshold != null ? threshold.getHigh(displayUnit) : null;
+
         // Work out the range of the Y axis, with a litttle space above and below
+        // The limits are included so their lines are always on screen
         double min = values[0];
         double max = values[0];
         for (double v : values) {
             min = Math.min(min, v);
             max = Math.max(max, v);
+        }
+        if (low != null) {
+            min = Math.min(min, low);
+            max = Math.max(max, low);
+        }
+        if (high != null) {
+            min = Math.min(min, high);
+            max = Math.max(max, high);
         }
         double padding = Math.max((max - min) * 0.1, 0.5);
         min -= padding;
@@ -110,8 +132,12 @@ public class GraphPanel extends JPanel {
         g2.drawString(lastTime, left + width - 50, top + height + 20);
         g2.drawRect(left, top, width, height);
 
-        // The line itself
-        g2.setColor(new Color(0, 102, 204));
+        // Limit lines
+        drawLimit(g2, low, "low", min, max, left, top, width, height);
+        drawLimit(g2, high, "high", min, max, left, top, width, height);
+
+        // The line itself, with points outside the limits in red
+        Color lineColor = new Color(0, 102, 204);
         g2.setStroke(new BasicStroke(2f));
         int previousX = 0;
         int previousY = 0;
@@ -119,12 +145,31 @@ public class GraphPanel extends JPanel {
             int x = left + (values.length == 1 ? 0 : i * width / (values.length - 1));
             int y = top + height - (int) ((values[i] - min) / (max - min) * height);
             if (i > 0) {
+                g2.setColor(lineColor);
                 g2.drawLine(previousX, previousY, x, y);
             }
+            boolean outside = threshold != null && threshold.isOutside(readings.get(i));
+            g2.setColor(outside ? LIMIT_COLOR : lineColor);
             g2.fillOval(x - 3, y - 3, 6, 6);
             previousX = x;
             previousY = y;
         }
+    }
+
+    // Draws one limit as a red dashed line across the graph with its value
+    private void drawLimit(Graphics2D g2, Double limit, String name, double min, double max,
+            int left, int top, int width, int height) {
+        if (limit == null) {
+            return;
+        }
+        int y = top + height - (int) ((limit - min) / (max - min) * height);
+        Stroke oldStroke = g2.getStroke();
+        g2.setColor(LIMIT_COLOR);
+        g2.setStroke(new BasicStroke(1.5f, BasicStroke.CAP_BUTT, BasicStroke.JOIN_MITER, 10f,
+                new float[] {6f, 4f}, 0f));
+        g2.drawLine(left, y, left + width, y);
+        g2.setStroke(oldStroke);
+        g2.drawString(name + " " + String.format("%.1f", limit), left + width - 70, y - 4);
     }
 
     // Converts a reading into the chosen unit, if the units are compatible

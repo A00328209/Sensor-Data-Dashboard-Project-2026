@@ -6,6 +6,7 @@ import java.io.InputStreamReader;
 import java.net.ServerSocket;
 import java.net.Socket;
 
+import com.sensordashboard.alerts.ThresholdMonitor;
 import com.sensordashboard.data.SensorDataStore;
 import com.sensordashboard.model.SensorReading;
 
@@ -14,17 +15,21 @@ import com.sensordashboard.model.SensorReading;
  * over the network and send readings, one per line
  *
  * Each device gets its own thread, so several devices can send data at once
+ * Every reading is also checked against the limits the user has set
  *
  * Jira: SDD-1 - Take in sensor data
+ * Jira: SDD-4 - Limits and thresholds for live sensor readings
  */
 public class SensorServer {
 
     public static final int PORT = 5050;
 
     private final SensorDataStore store;
+    private final ThresholdMonitor monitor;
 
-    public SensorServer(SensorDataStore store) {
+    public SensorServer(SensorDataStore store, ThresholdMonitor monitor) {
         this.store = store;
+        this.monitor = monitor;
     }
 
     // Starts listening in the background
@@ -56,6 +61,7 @@ public class SensorServer {
                     SensorReading reading = SensorReading.parse(line);
                     store.add(reading);
                     System.out.println("Received: " + reading);
+                    monitor.check(reading);
                 } catch (IllegalArgumentException e) {
                     System.out.println("Ignored bad data: " + e.getMessage());
                 }
