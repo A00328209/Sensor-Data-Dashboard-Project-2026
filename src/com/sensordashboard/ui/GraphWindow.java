@@ -1,7 +1,8 @@
 package com.sensordashboard.ui;
 
 import java.awt.BorderLayout;
-import java.awt.Color;
+import java.awt.Component;
+import java.awt.Container;
 import java.awt.FlowLayout;
 import java.awt.Toolkit;
 import java.text.SimpleDateFormat;
@@ -33,13 +34,13 @@ import com.sensordashboard.model.Unit;
  * reading goes outside the limits a notification pops up and is shown in the
  * alert bar at the bottom of the window
  *
+ * The button at the end of the controls switches between dark mode (the
+ * default) and light mode
+ *
  * Jira: SDD-2 - Display sensor data on a graph
  * Jira: SDD-4 - Limits and thresholds for live sensor readings
  */
 public class GraphWindow extends JFrame {
-
-    private static final Color ALERT_COLOR = new Color(255, 205, 205);
-    private static final Color NORMAL_COLOR = new Color(205, 240, 205);
 
     private final SensorDataStore store;
     private final ThresholdMonitor monitor;
@@ -49,6 +50,9 @@ public class GraphWindow extends JFrame {
     private final JTextField lowField = new JTextField(6);
     private final JTextField highField = new JTextField(6);
     private final JLabel alertLabel = new JLabel("No alerts");
+    private final JButton themeButton = new JButton();
+    private Theme theme = Theme.DEFAULT;
+    private boolean showingAlert; // true while the alert bar shows a crossed limit
 
     public GraphWindow(SensorDataStore store, ThresholdMonitor monitor) {
         super("Sensor Dashboard");
@@ -70,6 +74,8 @@ public class GraphWindow extends JFrame {
         controls.add(highField);
         controls.add(setLimitsButton);
         controls.add(clearLimitsButton);
+        controls.add(new JLabel("   "));
+        controls.add(themeButton);
 
         alertLabel.setOpaque(true);
         alertLabel.setBorder(BorderFactory.createEmptyBorder(6, 10, 6, 10));
@@ -82,6 +88,8 @@ public class GraphWindow extends JFrame {
         unitBox.addActionListener(e -> unitChanged());
         setLimitsButton.addActionListener(e -> setLimits());
         clearLimitsButton.addActionListener(e -> clearLimits());
+        themeButton.addActionListener(e -> applyTheme(theme.other()));
+        applyTheme(theme);
 
         // Alerts come from the network threads, so pass them to the Swing thread
         monitor.addNotifier((subject, message) -> SwingUtilities.invokeLater(() -> showAlert(subject, message)));
@@ -92,6 +100,40 @@ public class GraphWindow extends JFrame {
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setSize(1000, 580);
         setLocationRelativeTo(null);
+    }
+
+    // Switches the window and graph to light or dark mode
+    private void applyTheme(Theme newTheme) {
+        theme = newTheme;
+        setThemeColors(getContentPane());
+        alertLabel.setBackground(showingAlert ? theme.alert : theme.normal);
+        themeButton.setText(theme.getSwitchLabel());
+        graph.setTheme(theme);
+        repaint();
+    }
+
+    // Colours a component and everything inside it
+    private void setThemeColors(Component component) {
+        if (component instanceof GraphPanel) {
+            return; // the graph draws its own colours
+        }
+        boolean isInput = component instanceof JTextField || component instanceof JComboBox
+                || component instanceof JButton;
+        component.setBackground(isInput ? theme.controlBackground : theme.background);
+        component.setForeground(theme.text);
+        if (component instanceof JTextField) {
+            ((JTextField) component).setCaretColor(theme.text);
+        }
+        if (component instanceof JComboBox) {
+            // The drop down arrow is always drawn in black, so give it a lighter background
+            for (Component child : ((JComboBox<?>) component).getComponents()) {
+                child.setBackground(theme.arrowBackground);
+            }
+        } else if (component instanceof Container) {
+            for (Component child : ((Container) component).getComponents()) {
+                setThemeColors(child);
+            }
+        }
     }
 
     private void addNewSensors() {
@@ -169,7 +211,8 @@ public class GraphWindow extends JFrame {
         String time = new SimpleDateFormat("HH:mm:ss").format(new Date());
         boolean isAlert = subject.equals("Sensor alert");
         alertLabel.setText(time + "  " + subject + ": " + message);
-        alertLabel.setBackground(isAlert ? ALERT_COLOR : NORMAL_COLOR);
+        showingAlert = isAlert;
+        alertLabel.setBackground(isAlert ? theme.alert : theme.normal);
 
         if (isAlert) {
             Toolkit.getDefaultToolkit().beep();

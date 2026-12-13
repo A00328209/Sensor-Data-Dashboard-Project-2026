@@ -32,18 +32,23 @@ public class GraphPanel extends JPanel {
 
     private static final int MAX_POINTS = 60; // how many of the latest readings to show
     private static final int MARGIN = 60; // space for the axis labels
-    private static final Color LIMIT_COLOR = new Color(204, 0, 0);
-
     private final SensorDataStore store;
     private final ThresholdMonitor monitor;
     private String sensorKey;  // which sensor to draw
     private Unit displayUnit;  // which unit to draw it in (null = as received)
+    private Theme theme = Theme.DEFAULT;
 
     public GraphPanel(SensorDataStore store, ThresholdMonitor monitor) {
         this.store = store;
         this.monitor = monitor;
-        setBackground(Color.WHITE);
+        setBackground(theme.background);
         new Timer(1000, e -> repaint()).start();
+    }
+
+    public void setTheme(Theme theme) {
+        this.theme = theme;
+        setBackground(theme.background);
+        repaint();
     }
 
     public void setSensor(String sensorKey, Unit displayUnit) {
@@ -59,6 +64,7 @@ public class GraphPanel extends JPanel {
         g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
 
         if (sensorKey == null) {
+            g2.setColor(theme.text);
             g2.drawString("Waiting for sensor data...", getWidth() / 2 - 70, getHeight() / 2);
             return;
         }
@@ -108,7 +114,7 @@ public class GraphPanel extends JPanel {
         int height = getHeight() - top - 40;
 
         // Title and latest value
-        g2.setColor(Color.BLACK);
+        g2.setColor(theme.text);
         g2.setFont(g2.getFont().deriveFont(Font.BOLD, 14f));
         g2.drawString(sensorKey + "   latest: " + String.format("%.2f", values[values.length - 1])
                 + " " + unitLabel, left, 25);
@@ -118,9 +124,9 @@ public class GraphPanel extends JPanel {
         for (int i = 0; i <= 4; i++) {
             int y = top + height - i * height / 4;
             double labelValue = min + (max - min) * i / 4;
-            g2.setColor(Color.LIGHT_GRAY);
+            g2.setColor(theme.grid);
             g2.drawLine(left, y, left + width, y);
-            g2.setColor(Color.BLACK);
+            g2.setColor(theme.text);
             g2.drawString(String.format("%.1f", labelValue), 10, y + 4);
         }
         g2.drawString(unitLabel, 10, top - 8);
@@ -137,7 +143,7 @@ public class GraphPanel extends JPanel {
         drawLimit(g2, high, "high", min, max, left, top, width, height);
 
         // The line itself, with points outside the limits in red
-        Color lineColor = new Color(0, 102, 204);
+        Color lineColor = theme.line;
         g2.setStroke(new BasicStroke(2f));
         int previousX = 0;
         int previousY = 0;
@@ -149,7 +155,7 @@ public class GraphPanel extends JPanel {
                 g2.drawLine(previousX, previousY, x, y);
             }
             boolean outside = threshold != null && threshold.isOutside(readings.get(i));
-            g2.setColor(outside ? LIMIT_COLOR : lineColor);
+            g2.setColor(outside ? theme.limit : lineColor);
             g2.fillOval(x - 3, y - 3, 6, 6);
             previousX = x;
             previousY = y;
@@ -164,7 +170,7 @@ public class GraphPanel extends JPanel {
         }
         int y = top + height - (int) ((limit - min) / (max - min) * height);
         Stroke oldStroke = g2.getStroke();
-        g2.setColor(LIMIT_COLOR);
+        g2.setColor(theme.limit);
         g2.setStroke(new BasicStroke(1.5f, BasicStroke.CAP_BUTT, BasicStroke.JOIN_MITER, 10f,
                 new float[] {6f, 4f}, 0f));
         g2.drawLine(left, y, left + width, y);
