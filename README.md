@@ -15,6 +15,8 @@ that idea that fit a small Java project:
 | Finds the IO-Link devices connected to the network | New sensors appear in the Sensor list as soon as they send a reading over WiFi |
 | Shows live values and a short trend history on a dashboard | Draws a live graph of the latest 60 readings for the chosen sensor |
 | Reads and writes sensor parameters, such as switch points | Low and high limits for each sensor, with an alert when a reading goes outside them |
+| Sends notifications when a value goes out of range | Emails the user when a reading breaks a limit and when it comes back |
+| Sends notifications when a value goes out of range | Emails the user when a reading breaks a limit and when it comes back |
 
 It does not talk to real IO-Link masters or IODD files. Devices send simple
 text readings instead. This is a student project and is not connected to or
@@ -27,3 +29,18 @@ endorsed by ifm.
 3. To get alerts, choose a sensor, type a low and/or high limit and click Set limits.
    A notification pops up when a reading goes outside the limits.
 
+
+## Email notifications
+
+The dashboard can email you when a reading goes outside the limits you set,
+and again when it comes back within them.
+
+1. Copy `email.properties.example` to `email.properties` in the project folder.
+2. Fill in your email server, login and the address to send notifications to.
+   For Gmail, use an [app password](https://myaccount.google.com/apppasswords),
+   not your normal password.
+3. Run `alerts/TestEmailSender` to check a test email arrives.
+4. Run `SensorDashboardApp`. The console says whether email notifications are on.
+
+`email.properties` holds your password, so it is ignored by git. Without it the
+dashboard still runs and shows alerts in the window as before.

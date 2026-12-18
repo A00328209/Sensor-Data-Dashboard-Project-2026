@@ -3,11 +3,12 @@ package com.sensordashboard.alerts;
 /*
  * Something that can tell the user about an alert
  *
- * Right now alerts are shown in the dashboard window and printed to the
- * console. An email notifier can be added later by writing another class
- * that implements this, without changing the ThresholdMonitor
+ * Alerts are shown in the dashboard window, printed to the console and,
+ * if it is set up, emailed by the EmailNotifier. Each one is a class that
+ * implements this, so the ThresholdMonitor does not need to change
  *
  * Jira: SDD-4 - Limits and thresholds for live sensor readings
+ * Jira: SDD-5 - Set up email server for notifications
  */
 public interface Notifier {
 
