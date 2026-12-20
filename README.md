@@ -44,3 +44,9 @@ and again when it comes back within them.
 
 `email.properties` holds your password, so it is ignored by git. Without it the
 dashboard still runs and shows alerts in the window as before.
+
+## Tests
+
+The `test` folder has JUnit 4 tests for the limits and the email
+notifications. They use a pretend email server, so no real emails are sent.
+In Eclipse, right click the `test` folder and choose Run As > JUnit Test.
