@@ -16,6 +16,8 @@ public class Threshold {
     private final Unit unit; // unit the user typed the limits in (null means same as the readings)
 
     public Threshold(Double low, Double high, Unit unit) {
+        checkIsRealNumber(low, "Low");
+        checkIsRealNumber(high, "High");
         if (low != null && high != null && low > high) {
             throw new IllegalArgumentException("Low limit must be less than the high limit");
         }
@@ -57,6 +59,13 @@ public class Threshold {
     // Label for the limits, e.g. "°C" or "" if the unit is not known
     public String getUnitLabel() {
         return unit != null ? unit.toString() : "";
+    }
+
+    // NaN would never be crossed (comparing with NaN is always false) and Infinity can't be drawn
+    private static void checkIsRealNumber(Double limit, String name) {
+        if (limit != null && (limit.isNaN() || limit.isInfinite())) {
+            throw new IllegalArgumentException(name + " limit must be a real number");
+        }
     }
 
     private double valueInLimitUnit(SensorReading reading) {

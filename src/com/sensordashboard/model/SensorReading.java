@@ -41,6 +41,11 @@ public class SensorReading {
         } catch (NumberFormatException e) {
             throw new IllegalArgumentException("Value is not a number: " + parts[2]);
         }
+        // parseDouble also accepts "NaN" and "Infinity" (and turns huge numbers
+        // into Infinity), which would break the graph and the limit checks
+        if (Double.isNaN(value) || Double.isInfinite(value)) {
+            throw new IllegalArgumentException("Value is not a real number: " + parts[2]);
+        }
         return new SensorReading(parts[0].trim(), parts[1].trim(), value, parts[3].trim(),
                 System.currentTimeMillis());
     }
