@@ -2,76 +2,55 @@ package com.sensordashboard.ui;
 
 import java.awt.BasicStroke;
 import java.awt.Color;
-import java.awt.Font;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
-import java.awt.RenderingHints;
 import java.awt.Stroke;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.List;
 
-import javax.swing.JPanel;
-import javax.swing.Timer;
-
 import com.sensordashboard.alerts.ThresholdMonitor;
 import com.sensordashboard.data.SensorDataStore;
 import com.sensordashboard.model.SensorReading;
 import com.sensordashboard.model.Threshold;
-import com.sensordashboard.model.Unit;
 
 /*
  * Draws a line graph of the latest readings from one sensor, in the unit the user chose
  * It redraws every second so new readings appear automatically
  * If limits are set, they are drawn as red dashed lines and readings outside them are red
  *
+ * The graph sits in a tile like the line chart widget on an ifm moneo dashboard
+ *
  * Jira: SDD-2 - Display sensor data on a graph
  * Jira: SDD-4 - Limits and thresholds for live sensor readings
+ * Jira: SDD-6 - Clear and concise UI for live data monitoring
+ * Jira: SDD-7 - UI similar to ifm software
  */
-public class GraphPanel extends JPanel {
+public class GraphPanel extends LiveWidget {
 
     private static final int MAX_POINTS = 60; // how many of the latest readings to show
     private static final int MARGIN = 60; // space for the axis labels
-    private final SensorDataStore store;
-    private final ThresholdMonitor monitor;
-    private String sensorKey;  // which sensor to draw
-    private Unit displayUnit;  // which unit to draw it in (null = as received)
-    private Theme theme = Theme.DEFAULT;
 
     public GraphPanel(SensorDataStore store, ThresholdMonitor monitor) {
-        this.store = store;
-        this.monitor = monitor;
-        setBackground(theme.background);
-        new Timer(1000, e -> repaint()).start();
-    }
-
-    public void setTheme(Theme theme) {
-        this.theme = theme;
-        setBackground(theme.background);
-        repaint();
-    }
-
-    public void setSensor(String sensorKey, Unit displayUnit) {
-        this.sensorKey = sensorKey;
-        this.displayUnit = displayUnit;
-        repaint();
+        super(store, monitor);
     }
 
     @Override
     protected void paintComponent(Graphics g) {
         super.paintComponent(g);
         Graphics2D g2 = (Graphics2D) g;
-        g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+        smooth(g2);
+        drawTile(g2, "Trend - last " + MAX_POINTS + " readings");
 
         if (sensorKey == null) {
-            g2.setColor(theme.text);
-            g2.drawString("Waiting for sensor data...", getWidth() / 2 - 70, getHeight() / 2);
+            g2.setColor(theme.secondaryText);
+            g2.setFont(UiFonts.HEADING);
+            drawCentred(g2, "Waiting for sensor data...", getHeight() / 2);
             return;
         }
 
         // Get the latest readings for this sensor
-        List<SensorReading> all = store.getReadings(sensorKey);
-        List<SensorReading> readings = all.subList(Math.max(0, all.size() - MAX_POINTS), all.size());
+        List<SensorReading> readings = latestReadings(MAX_POINTS);
         if (readings.isEmpty()) {
             return;
         }
@@ -81,14 +60,14 @@ public class GraphPanel extends JPanel {
         for (int i = 0; i < readings.size(); i++) {
             values[i] = toDisplayUnit(readings.get(i));
         }
-        String unitLabel = displayUnit != null ? displayUnit.toString() : readings.get(0).getUnit();
+        String unitLabel = unitLabel(readings.get(0));
 
         // Limits for this sensor, in the chosen unit (null if not set)
-        Threshold threshold = monitor.getThreshold(sensorKey);
+        Threshold threshold = threshold();
         Double low = threshold != null ? threshold.getLow(displayUnit) : null;
         Double high = threshold != null ? threshold.getHigh(displayUnit) : null;
 
-        // Work out the range of the Y axis, with a litttle space above and below
+        // Work out the range of the Y axis, with a little space above and below
         // The limits are included so their lines are always on screen
         double min = values[0];
         double max = values[0];
@@ -109,16 +88,15 @@ public class GraphPanel extends JPanel {
         max += padding;
 
         int left = MARGIN;
-        int top = 40;
+        int top = 62;
         int width = getWidth() - MARGIN - 20;
         int height = getHeight() - top - 40;
 
-        // Title and latest value
+        // Sensor name and unit
         g2.setColor(theme.text);
-        g2.setFont(g2.getFont().deriveFont(Font.BOLD, 14f));
-        g2.drawString(sensorKey + "   latest: " + String.format("%.2f", values[values.length - 1])
-                + " " + unitLabel, left, 25);
-        g2.setFont(g2.getFont().deriveFont(Font.PLAIN, 11f));
+        g2.setFont(UiFonts.HEADING);
+        g2.drawString(sensorKey + "  (" + unitLabel + ")", 12, 44);
+        g2.setFont(UiFonts.SMALL);
 
         // Y axis grid lines and labels
         for (int i = 0; i <= 4; i++) {
@@ -126,16 +104,16 @@ public class GraphPanel extends JPanel {
             double labelValue = min + (max - min) * i / 4;
             g2.setColor(theme.grid);
             g2.drawLine(left, y, left + width, y);
-            g2.setColor(theme.text);
-            g2.drawString(String.format("%.1f", labelValue), 10, y + 4);
+            g2.setColor(theme.secondaryText);
+            g2.drawString(String.format("%.1f", labelValue), 12, y + 4);
         }
-        g2.drawString(unitLabel, 10, top - 8);
 
         // X axis labels: time of the first and last reading shown
         SimpleDateFormat timeFormat = new SimpleDateFormat("HH:mm:ss");
         g2.drawString(timeFormat.format(new Date(readings.get(0).getTime())), left, top + height + 20);
         String lastTime = timeFormat.format(new Date(readings.get(readings.size() - 1).getTime()));
         g2.drawString(lastTime, left + width - 50, top + height + 20);
+        g2.setColor(theme.grid);
         g2.drawRect(left, top, width, height);
 
         // Limit lines
@@ -176,14 +154,5 @@ public class GraphPanel extends JPanel {
         g2.drawLine(left, y, left + width, y);
         g2.setStroke(oldStroke);
         g2.drawString(name + " " + String.format("%.1f", limit), left + width - 70, y - 4);
-    }
-
-    // Converts a reading into the chosen unit, if the units are compatible
-    private double toDisplayUnit(SensorReading reading) {
-        Unit sourceUnit = Unit.fromCode(reading.getUnit());
-        if (sourceUnit == null || displayUnit == null) {
-            return reading.getValue();
-        }
-        return sourceUnit.convert(reading.getValue(), displayUnit);
     }
 }

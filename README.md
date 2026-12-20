@@ -22,6 +22,18 @@ It does not talk to real IO-Link masters or IODD files. Devices send simple
 text readings instead. This is a student project and is not connected to or
 endorsed by ifm.
 
+## Dashboard layout
+
+The dashboard is one page, styled like a moneo dashboard so it is easy to
+pick up for anyone who has used ifm software:
+
+- A header bar with an orange line underneath, and the light / dark mode switch
+- A trend graph of the latest 60 readings, with the limits as dashed red lines
+- A current value tile with the latest reading in large numbers
+- A gauge with the range between the limits in green and outside them in red
+- A traffic light status: green within the limits, amber close to a limit,
+  red outside a limit
+
 ## How to run
 
 1. Run `SensorDashboardApp` (Run As > Java Application).

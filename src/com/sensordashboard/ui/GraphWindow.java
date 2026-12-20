@@ -4,6 +4,9 @@ import java.awt.BorderLayout;
 import java.awt.Component;
 import java.awt.Container;
 import java.awt.FlowLayout;
+import java.awt.GridBagConstraints;
+import java.awt.GridBagLayout;
+import java.awt.Insets;
 import java.awt.Toolkit;
 import java.text.SimpleDateFormat;
 import java.util.Date;
@@ -28,17 +31,21 @@ import com.sensordashboard.model.Threshold;
 import com.sensordashboard.model.Unit;
 
 /*
- * The main window: choose a sensor and a unit at the top, and see its graph below
+ * The main window: choose a sensor and a unit at the top, and see its live
+ * data below as a trend graph, plus tiles for the current value, a gauge and
+ * a traffic light status, laid out like an ifm moneo dashboard
  *
  * The user can also set a low and high limit for the chosen sensor. When a
  * reading goes outside the limits a notification pops up and is shown in the
  * alert bar at the bottom of the window
  *
- * The button at the end of the controls switches between dark mode (the
- * default) and light mode
+ * The button in the header bar switches between dark mode (the default) and
+ * light mode
  *
  * Jira: SDD-2 - Display sensor data on a graph
  * Jira: SDD-4 - Limits and thresholds for live sensor readings
+ * Jira: SDD-6 - Clear and concise UI for live data monitoring
+ * Jira: SDD-7 - UI similar to ifm software
  */
 public class GraphWindow extends JFrame {
 
@@ -51,6 +58,10 @@ public class GraphWindow extends JFrame {
     private final JTextField highField = new JTextField(6);
     private final JLabel alertLabel = new JLabel("No alerts");
     private final JButton themeButton = new JButton();
+    private final JPanel headerBar = new JPanel();
+    private final JPanel header = new JPanel(new FlowLayout(FlowLayout.LEFT, 4, 6));
+    private final JPanel headerRight = new JPanel(new FlowLayout(FlowLayout.RIGHT, 4, 6));
+    private final LiveWidget[] widgets; // the graph and the tiles, which all follow the chosen sensor
     private Theme theme = Theme.DEFAULT;
     private boolean showingAlert; // true while the alert bar shows a crossed limit
 
@@ -59,30 +70,66 @@ public class GraphWindow extends JFrame {
         this.store = store;
         this.monitor = monitor;
         this.graph = new GraphPanel(store, monitor);
+        this.widgets = new LiveWidget[] {graph, new ValueTile(store, monitor),
+                new GaugePanel(store, monitor), new StatusLight(store, monitor)};
 
         JButton setLimitsButton = new JButton("Set limits");
         JButton clearLimitsButton = new JButton("Clear limits");
 
-        JPanel controls = new JPanel(new FlowLayout(FlowLayout.LEFT));
-        controls.add(new JLabel("Sensor:"));
+        // Header bar: app name on the left, theme switch on the right, orange line underneath
+        JLabel title = new JLabel("Sensor Dashboard");
+        title.setFont(UiFonts.TITLE);
+        JLabel subtitle = new JLabel("   Live data monitoring");
+        header.add(title);
+        header.add(subtitle);
+        headerBar.setLayout(new BorderLayout());
+        headerBar.add(header, BorderLayout.WEST);
+        headerRight.add(themeButton);
+        headerBar.add(headerRight, BorderLayout.EAST);
+        headerBar.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createMatteBorder(0, 0, 3, 0, Theme.ACCENT),
+                BorderFactory.createEmptyBorder(4, 8, 4, 8)));
+
+        JPanel controls = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 8));
+        controls.add(new JLabel("Sensor"));
         controls.add(sensorBox);
-        controls.add(new JLabel("Unit:"));
+        controls.add(new JLabel("Unit"));
         controls.add(unitBox);
-        controls.add(new JLabel("   Low limit:"));
+        controls.add(new JLabel("     Low limit"));
         controls.add(lowField);
-        controls.add(new JLabel("High limit:"));
+        controls.add(new JLabel("High limit"));
         controls.add(highField);
         controls.add(setLimitsButton);
         controls.add(clearLimitsButton);
-        controls.add(new JLabel("   "));
-        controls.add(themeButton);
+
+        JPanel top = new JPanel(new BorderLayout());
+        top.add(headerBar, BorderLayout.NORTH);
+        top.add(controls, BorderLayout.SOUTH);
+
+        // Value, gauge and status tiles in a column to the right of the graph
+        JPanel tiles = new JPanel(new GridBagLayout());
+        GridBagConstraints c = new GridBagConstraints();
+        c.gridx = 0;
+        c.fill = GridBagConstraints.BOTH;
+        c.weightx = 1;
+        c.insets = new Insets(0, 0, 10, 0);
+        for (int i = 1; i < widgets.length; i++) {
+            c.weighty = widgets[i] instanceof GaugePanel ? 1 : 0;
+            tiles.add(widgets[i], c);
+        }
+
+        JPanel centre = new JPanel(new BorderLayout(10, 0));
+        centre.setBorder(BorderFactory.createEmptyBorder(4, 10, 0, 10));
+        centre.add(graph, BorderLayout.CENTER);
+        centre.add(tiles, BorderLayout.EAST);
 
         alertLabel.setOpaque(true);
         alertLabel.setBorder(BorderFactory.createEmptyBorder(6, 10, 6, 10));
 
-        add(controls, BorderLayout.NORTH);
-        add(graph, BorderLayout.CENTER);
+        add(top, BorderLayout.NORTH);
+        add(centre, BorderLayout.CENTER);
         add(alertLabel, BorderLayout.SOUTH);
+        setFonts(getContentPane());
 
         sensorBox.addActionListener(e -> sensorChanged());
         unitBox.addActionListener(e -> unitChanged());
@@ -98,7 +145,7 @@ public class GraphWindow extends JFrame {
         new Timer(1000, e -> addNewSensors()).start();
 
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        setSize(1000, 580);
+        setSize(1150, 680);
         setLocationRelativeTo(null);
     }
 
@@ -108,18 +155,46 @@ public class GraphWindow extends JFrame {
         setThemeColors(getContentPane());
         alertLabel.setBackground(showingAlert ? theme.alert : theme.normal);
         themeButton.setText(theme.getSwitchLabel());
-        graph.setTheme(theme);
+        for (LiveWidget widget : widgets) {
+            widget.setTheme(theme);
+        }
         repaint();
+    }
+
+    // Uses the dashboard font for every label, button and box (the title keeps its own)
+    private void setFonts(Component component) {
+        if (component instanceof LiveWidget) {
+            return; // the widgets draw their own text
+        }
+        if (component.getFont() != UiFonts.TITLE) {
+            component.setFont(UiFonts.NORMAL);
+        }
+        if (component instanceof Container) {
+            for (Component child : ((Container) component).getComponents()) {
+                setFonts(child);
+            }
+        }
     }
 
     // Colours a component and everything inside it
     private void setThemeColors(Component component) {
-        if (component instanceof GraphPanel) {
-            return; // the graph draws its own colours
+        if (component instanceof LiveWidget) {
+            return; // the widgets draw their own colours
         }
         boolean isInput = component instanceof JTextField || component instanceof JComboBox
                 || component instanceof JButton;
-        component.setBackground(isInput ? theme.controlBackground : theme.background);
+        boolean inHeader = component == headerBar || component.getParent() == headerBar
+                || component.getParent() == header || component.getParent() == headerRight;
+        if (inHeader && !isInput) {
+            component.setBackground(theme.tile);
+        } else {
+            component.setBackground(isInput ? theme.controlBackground : theme.background);
+        }
+        if (component instanceof JLabel && component.getParent() == header
+                && ((JLabel) component).getFont() != UiFonts.TITLE) {
+            component.setForeground(theme.secondaryText); // subtitle
+            return;
+        }
         component.setForeground(theme.text);
         if (component instanceof JTextField) {
             ((JTextField) component).setCaretColor(theme.text);
@@ -168,7 +243,9 @@ public class GraphWindow extends JFrame {
     }
 
     private void updateGraph() {
-        graph.setSensor((String) sensorBox.getSelectedItem(), (Unit) unitBox.getSelectedItem());
+        for (LiveWidget widget : widgets) {
+            widget.setSensor((String) sensorBox.getSelectedItem(), (Unit) unitBox.getSelectedItem());
+        }
     }
 
     // Fills in the limit boxes with the chosen sensor's limits, in the chosen unit
