@@ -8,10 +8,10 @@ import java.util.Set;
 import com.sensordashboard.model.SensorReading;
 
 /*
- * Keeps every reading received so it can be graphed
+ * Holds on to every reading so the graph can use them
  *
- * Readings are added by the network thread and read by the graph, so the
- * methods are synchronized to stop both happening at the same time
+ * The network thread adds readings while the graph reads them, so everything
+ * is synchronized to stop the two clashing
  *
  * Jira: SDD-1 - Take in sensor data
  */
@@ -23,7 +23,7 @@ public class SensorDataStore {
         readings.add(reading);
     }
 
-    //Returns all readings for one sensor, oldest first
+    // all readings for one sensor, oldest first
     public synchronized List<SensorReading> getReadings(String sensorKey) {
         List<SensorReading> result = new ArrayList<SensorReading>();
         for (SensorReading reading : readings) {
@@ -34,7 +34,7 @@ public class SensorDataStore {
         return result;
     }
 
-    // Returns the names of all sensors that have sent data, in the order they first appeared
+    // names of every sensor that's sent data, in the order they showed up
     public synchronized Set<String> getSensorKeys() {
         Set<String> keys = new LinkedHashSet<String>();
         for (SensorReading reading : readings) {

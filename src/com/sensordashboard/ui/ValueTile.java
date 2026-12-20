@@ -11,10 +11,9 @@ import com.sensordashboard.data.SensorDataStore;
 import com.sensordashboard.model.SensorReading;
 
 /*
- * A tile showing the latest value of the chosen sensor in large numbers,
- * like the value display widget on an ifm moneo dashboard
+ * Shows the latest value in big numbers, like moneo's value display widget
  *
- * The number turns amber when it is close to a limit and red when it is outside one
+ * The number goes amber near a limit and red when it's outside one
  *
  * Jira: SDD-6 - Clear and concise UI for live data monitoring
  * Jira: SDD-7 - UI similar to ifm software
@@ -45,7 +44,7 @@ public class ValueTile extends LiveWidget {
         String value = String.format("%.2f", toDisplayUnit(reading));
         String unit = " " + unitLabel(reading);
 
-        // Value and unit side by side, centred
+        // value and unit next to each other, centred
         g2.setFont(UiFonts.BIG_VALUE);
         int valueWidth = g2.getFontMetrics().stringWidth(value);
         g2.setFont(UiFonts.UNIT);
@@ -60,7 +59,7 @@ public class ValueTile extends LiveWidget {
         g2.setColor(theme.secondaryText);
         g2.drawString(unit, x + valueWidth, y);
 
-        // Sensor name and time of the reading underneath
+        // sensor name and time underneath
         g2.setFont(UiFonts.SMALL);
         String time = new SimpleDateFormat("HH:mm:ss").format(new Date(reading.getTime()));
         drawCentred(g2, sensorKey + "  ·  " + time, getHeight() - 12);

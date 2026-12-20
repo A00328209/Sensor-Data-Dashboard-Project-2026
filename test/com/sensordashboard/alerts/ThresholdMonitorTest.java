@@ -15,8 +15,8 @@ import com.sensordashboard.model.Threshold;
 import com.sensordashboard.model.Unit;
 
 /*
- * Checks the ThresholdMonitor sends one notification when a sensor goes out
- * of range and one when it comes back, which is what decides when emails go out
+ * Tests that ThresholdMonitor sends one notification when a sensor goes out
+ * of range and one when it comes back (that's what decides when emails get sent)
  *
  * Jira: SDD-4 - Limits and thresholds for live sensor readings
  * Jira: SDD-5 - Set up email server for notifications

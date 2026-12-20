@@ -16,8 +16,8 @@ import org.junit.Test;
 import org.junit.rules.TemporaryFolder;
 
 /*
- * Checks email.properties is read correctly, including the defaults and the
- * errors for missing settings
+ * Tests that email.properties gets read properly, including the defaults and
+ * what happens when settings are missing
  *
  * Jira: SDD-5 - Set up email server for notifications
  */

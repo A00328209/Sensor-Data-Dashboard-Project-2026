@@ -31,16 +31,14 @@ import com.sensordashboard.model.Threshold;
 import com.sensordashboard.model.Unit;
 
 /*
- * The main window: choose a sensor and a unit at the top, and see its live
- * data below as a trend graph, plus tiles for the current value, a gauge and
- * a traffic light status, laid out like an ifm moneo dashboard
+ * The main window. Pick a sensor and unit at the top and you get a trend
+ * graph plus tiles for the current value, a gauge and a status light,
+ * laid out like a moneo dashboard
  *
- * The user can also set a low and high limit for the chosen sensor. When a
- * reading goes outside the limits a notification pops up and is shown in the
- * alert bar at the bottom of the window
+ * You can also set low/high limits for the sensor. If a reading goes outside
+ * them a popup appears and the alert bar at the bottom turns red
  *
- * The button in the header bar switches between dark mode (the default) and
- * light mode
+ * The button in the header switches between dark mode (default) and light mode
  *
  * Jira: SDD-2 - Display sensor data on a graph
  * Jira: SDD-4 - Limits and thresholds for live sensor readings
@@ -61,7 +59,7 @@ public class GraphWindow extends JFrame {
     private final JPanel headerBar = new JPanel();
     private final JPanel header = new JPanel(new FlowLayout(FlowLayout.LEFT, 4, 6));
     private final JPanel headerRight = new JPanel(new FlowLayout(FlowLayout.RIGHT, 4, 6));
-    private final LiveWidget[] widgets; // the graph and the tiles, which all follow the chosen sensor
+    private final LiveWidget[] widgets; // graph + tiles, they all follow the selected sensor
     private Theme theme = Theme.DEFAULT;
     private boolean showingAlert; // true while the alert bar shows a crossed limit
 
@@ -76,7 +74,7 @@ public class GraphWindow extends JFrame {
         JButton setLimitsButton = new JButton("Set limits");
         JButton clearLimitsButton = new JButton("Clear limits");
 
-        // Header bar: app name on the left, theme switch on the right, orange line underneath
+        // header: app name on the left, theme button on the right, orange line underneath
         JLabel title = new JLabel("Sensor Dashboard");
         title.setFont(UiFonts.TITLE);
         JLabel subtitle = new JLabel("   Live data monitoring");
@@ -106,7 +104,7 @@ public class GraphWindow extends JFrame {
         top.add(headerBar, BorderLayout.NORTH);
         top.add(controls, BorderLayout.SOUTH);
 
-        // Value, gauge and status tiles in a column to the right of the graph
+        // value, gauge and status tiles stacked on the right of the graph
         JPanel tiles = new JPanel(new GridBagLayout());
         GridBagConstraints c = new GridBagConstraints();
         c.gridx = 0;
@@ -138,10 +136,10 @@ public class GraphWindow extends JFrame {
         themeButton.addActionListener(e -> applyTheme(theme.other()));
         applyTheme(theme);
 
-        // Alerts come from the network threads, so pass them to the Swing thread
+        // alerts come in on network threads, so hand them over to the Swing thread
         monitor.addNotifier((subject, message) -> SwingUtilities.invokeLater(() -> showAlert(subject, message)));
 
-        // Check for new sensors every second and add them to the list
+        // every second, add any new sensors to the list
         new Timer(1000, e -> addNewSensors()).start();
 
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
@@ -149,7 +147,7 @@ public class GraphWindow extends JFrame {
         setLocationRelativeTo(null);
     }
 
-    // Switches the window and graph to light or dark mode
+    // swap everything to light or dark mode
     private void applyTheme(Theme newTheme) {
         theme = newTheme;
         setThemeColors(getContentPane());
@@ -161,7 +159,7 @@ public class GraphWindow extends JFrame {
         repaint();
     }
 
-    // Uses the dashboard font for every label, button and box (the title keeps its own)
+    // set the dashboard font on every label, button and box (the title keeps its bigger one)
     private void setFonts(Component component) {
         if (component instanceof LiveWidget) {
             return; // the widgets draw their own text
@@ -176,7 +174,7 @@ public class GraphWindow extends JFrame {
         }
     }
 
-    // Colours a component and everything inside it
+    // colour a component and everything in it
     private void setThemeColors(Component component) {
         if (component instanceof LiveWidget) {
             return; // the widgets draw their own colours
@@ -200,7 +198,7 @@ public class GraphWindow extends JFrame {
             ((JTextField) component).setCaretColor(theme.text);
         }
         if (component instanceof JComboBox) {
-            // The drop down arrow is always drawn in black, so give it a lighter background
+            // the dropdown arrow is always black so it needs a lighter background
             for (Component child : ((JComboBox<?>) component).getComponents()) {
                 child.setBackground(theme.arrowBackground);
             }
@@ -219,7 +217,7 @@ public class GraphWindow extends JFrame {
         }
     }
 
-    // When a new sensor is chosen, offer only the units that sensor can be shown in
+    // when the sensor changes, only list units that sensor can actually use
     private void sensorChanged() {
         String key = (String) sensorBox.getSelectedItem();
         Unit sensorUnit = null;
@@ -248,7 +246,7 @@ public class GraphWindow extends JFrame {
         }
     }
 
-    // Fills in the limit boxes with the chosen sensor's limits, in the chosen unit
+    // fill the limit boxes with this sensor's limits (in the selected unit)
     private void showLimits() {
         Threshold threshold = monitor.getThreshold((String) sensorBox.getSelectedItem());
         Unit unit = (Unit) unitBox.getSelectedItem();
@@ -256,7 +254,7 @@ public class GraphWindow extends JFrame {
         highField.setText(threshold != null ? formatLimit(threshold.getHigh(unit)) : "");
     }
 
-    // Saves the limits typed in for the chosen sensor. A box can be left empty for no limit
+    // save the typed limits for this sensor. Leave a box empty for no limit
     private void setLimits() {
         String key = (String) sensorBox.getSelectedItem();
         if (key == null) {
@@ -283,7 +281,7 @@ public class GraphWindow extends JFrame {
         graph.repaint();
     }
 
-    // Shows an alert at the bottom of the window, and pops up a message if a limit was crossed
+    // show the alert in the bottom bar, and a popup if a limit was crossed
     private void showAlert(String subject, String message) {
         String time = new SimpleDateFormat("HH:mm:ss").format(new Date());
         boolean isAlert = subject.equals("Sensor alert");
@@ -293,7 +291,7 @@ public class GraphWindow extends JFrame {
 
         if (isAlert) {
             Toolkit.getDefaultToolkit().beep();
-            // Not modal, so the graph keeps updating while the message is open
+            // not modal, otherwise the graph would freeze while the popup is open
             JDialog popup = new JOptionPane(message, JOptionPane.WARNING_MESSAGE).createDialog(this, subject);
             popup.setModal(false);
             popup.setVisible(true);

@@ -15,11 +15,11 @@ import com.sensordashboard.model.SensorReading;
 import com.sensordashboard.model.Threshold;
 
 /*
- * Draws a line graph of the latest readings from one sensor, in the unit the user chose
- * It redraws every second so new readings appear automatically
- * If limits are set, they are drawn as red dashed lines and readings outside them are red
+ * Line graph of the latest readings from one sensor, in whatever unit is picked.
+ * Redraws every second so new readings show up on their own. If there are
+ * limits they show as red dashed lines, and any readings outside them go red
  *
- * The graph sits in a tile like the line chart widget on an ifm moneo dashboard
+ * Sits in a tile like the line chart widget in moneo
  *
  * Jira: SDD-2 - Display sensor data on a graph
  * Jira: SDD-4 - Limits and thresholds for live sensor readings
@@ -49,26 +49,26 @@ public class GraphPanel extends LiveWidget {
             return;
         }
 
-        // Get the latest readings for this sensor
+        // latest readings for this sensor
         List<SensorReading> readings = latestReadings(MAX_POINTS);
         if (readings.isEmpty()) {
             return;
         }
 
-        // Convert them into the chosen unit
+        // convert to the selected unit
         double[] values = new double[readings.size()];
         for (int i = 0; i < readings.size(); i++) {
             values[i] = toDisplayUnit(readings.get(i));
         }
         String unitLabel = unitLabel(readings.get(0));
 
-        // Limits for this sensor, in the chosen unit (null if not set)
+        // limits in the selected unit (null if there aren't any)
         Threshold threshold = threshold();
         Double low = threshold != null ? threshold.getLow(displayUnit) : null;
         Double high = threshold != null ? threshold.getHigh(displayUnit) : null;
 
-        // Work out the range of the Y axis, with a little space above and below
-        // The limits are included so their lines are always on screen
+        // Y axis range, with some padding above and below. The limits are
+        // included so the limit lines never go off screen
         double min = values[0];
         double max = values[0];
         for (double v : values) {
@@ -120,7 +120,7 @@ public class GraphPanel extends LiveWidget {
         drawLimit(g2, low, "low", min, max, left, top, width, height);
         drawLimit(g2, high, "high", min, max, left, top, width, height);
 
-        // The line itself, with points outside the limits in red
+        // the actual line, points outside the limits are drawn red
         Color lineColor = theme.line;
         g2.setStroke(new BasicStroke(2f));
         int previousX = 0;
@@ -140,7 +140,7 @@ public class GraphPanel extends LiveWidget {
         }
     }
 
-    // Draws one limit as a red dashed line across the graph with its value
+    // red dashed line across the graph for one limit, with its value
     private void drawLimit(Graphics2D g2, Double limit, String name, double min, double max,
             int left, int top, int width, int height) {
         if (limit == null) {

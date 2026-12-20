@@ -13,12 +13,12 @@ import com.sensordashboard.network.SensorServer;
 import com.sensordashboard.ui.GraphWindow;
 
 /*
- * Starts the Sensor Dashboard
+ * Main class, starts everything up
  *
- * Devices send readings to the SensorServer, which saves them in the
- * SensorDataStore, and the GraphWindow draws them. The ThresholdMonitor
- * checks each reading against the user's limits and sends notifications,
- * including emails if email.properties has been set up
+ * How it fits together: devices send readings to the SensorServer, which puts
+ * them in the SensorDataStore, and the GraphWindow draws them. The
+ * ThresholdMonitor checks every reading against the limits and sends out
+ * notifications (and emails too if email.properties is set up)
  */
 public class SensorDashboardApp {
 
@@ -32,7 +32,7 @@ public class SensorDashboardApp {
         SwingUtilities.invokeLater(() -> new GraphWindow(store, monitor).setVisible(true));
     }
 
-    // Turns on email notifications if email.properties exists and is enabled
+    // turn on email alerts if email.properties exists and isn't disabled
     private static void addEmailNotifier(ThresholdMonitor monitor) {
         try {
             EmailSettings settings = EmailSettings.load(new File(EmailSettings.FILE_NAME));

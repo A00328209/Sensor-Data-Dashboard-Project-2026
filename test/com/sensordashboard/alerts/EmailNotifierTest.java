@@ -15,8 +15,8 @@ import com.sensordashboard.model.Threshold;
 import com.sensordashboard.model.Unit;
 
 /*
- * Checks emails are sent when a reading breaks the user's limits, using a
- * pretend email server
+ * Makes sure emails go out when a reading breaks the limits. Uses a fake
+ * email server so nothing real gets sent
  *
  * Jira: SDD-5 - Set up email server for notifications
  */
@@ -84,7 +84,7 @@ public class EmailNotifierTest {
                 server.settings("", "", Collections.singletonList("bob@example.test")));
         server.close();
 
-        // Should print an error, not throw
+        // should just print an error, not throw
         notifier.send("Sensor alert", "Boiler is too hot");
         Thread.sleep(500);
     }

@@ -3,9 +3,9 @@ package com.sensordashboard.model;
 /*
  * The allowed range for one sensor, e.g. boiler temperature between 60 and 72 °C
  *
- * Either limit can be left empty (null), so a sensor can have just a high
- * limit, just a low limit, or both. The limits are saved in the unit the user
- * typed them in, and readings are converted into that unit before checking
+ * Either limit can be null, so you can have just a low limit, just a high
+ * limit or both. Limits are kept in whatever unit the user typed them in and
+ * readings get converted to that unit before they're checked
  *
  * Jira: SDD-4 - Limits and thresholds for live sensor readings
  */
@@ -13,7 +13,7 @@ public class Threshold {
 
     private final Double low;
     private final Double high;
-    private final Unit unit; // unit the limits were entered in (null = same as the readings)
+    private final Unit unit; // unit the user typed the limits in (null means same as the readings)
 
     public Threshold(Double low, Double high, Unit unit) {
         if (low != null && high != null && low > high) {
@@ -24,7 +24,7 @@ public class Threshold {
         this.unit = unit;
     }
 
-    // Returns true if the reading is below the low limit or above the high limit
+    // true if the reading is under the low limit or over the high limit
     public boolean isOutside(SensorReading reading) {
         return isBelow(reading) || isAbove(reading);
     }
@@ -37,7 +37,7 @@ public class Threshold {
         return high != null && valueInLimitUnit(reading) > high;
     }
 
-    // Low limit converted into another unit, so it can be shown on the graph or in the window
+    // low limit in a different unit, for showing on the graph or in the window
     public Double getLow(Unit target) {
         return convert(low, target);
     }

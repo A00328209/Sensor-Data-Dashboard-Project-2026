@@ -3,12 +3,11 @@ package com.sensordashboard.ui;
 import java.awt.Color;
 
 /*
- * The colours used by the dashboard for light and dark mode
- * Dark mode is the default
+ * Colours for light and dark mode (dark is the default)
  *
- * The orange accent, header bar, tiles and green / amber / red status colours
- * follow the look of ifm software such as moneo configure, so the dashboard
- * feels familiar to users who already know it
+ * The orange accent, header bar, tiles and the green/amber/red status colours
+ * are based on the look of ifm's moneo configure, so it feels familiar if
+ * you've used their software before
  *
  * Jira: SDD-7 - UI similar to ifm software
  */
@@ -48,7 +47,7 @@ public enum Theme {
 
     public static final Theme DEFAULT = DARK;
 
-    // ifm style orange, used for the header stripe, gauge needle and highlights
+    // ifm orange, used for the header stripe, gauge needle etc
     public static final Color ACCENT = new Color(240, 125, 0);
 
     private final String switchLabel; // text on the button that switches to the other theme

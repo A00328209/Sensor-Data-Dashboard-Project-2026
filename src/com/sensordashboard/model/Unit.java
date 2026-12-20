@@ -4,8 +4,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /*
- * The units the graph can show, and how to convert between them.
- * Temperature: Celsius and Fahrenheit. Pressure: bar and psi.
+ * Units the graph supports and how to convert between them
+ * Temperature is C or F, pressure is bar or psi
  *
  * Jira: SDD-2 - Display sensor data on a graph
  */
@@ -28,7 +28,7 @@ public enum Unit {
         this.type = type;
     }
 
-    // Finds the unit a device sent, e.g. "C" or "bar". Returns null if it is not known
+    // looks up the unit code a device sent ("C", "bar" etc), null if we don't recognise it
     public static Unit fromCode(String code) {
         for (Unit unit : values()) {
             if (unit.code.equalsIgnoreCase(code)) {
@@ -38,7 +38,7 @@ public enum Unit {
         return null;
     }
 
-    // Returns the units this one can be converted to, e.g. C gives C and F
+    // units this one can convert to, e.g. C gives C and F
     public List<Unit> compatibleUnits() {
         List<Unit> result = new ArrayList<Unit>();
         for (Unit unit : values()) {

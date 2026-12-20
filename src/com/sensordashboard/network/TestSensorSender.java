@@ -4,10 +4,10 @@ import java.io.PrintWriter;
 import java.net.Socket;
 
 /*
- * Acts like two real devices so the dashboard can be shown without hardware
- * an ESP32 measuring a boiler temperature (C) and an Arduino measuring pump pressure (bar)
+ * Pretends to be two devices so we can demo the dashboard without hardware:
+ * an ESP32 reading boiler temperature (C) and an Arduino reading pump pressure (bar)
  *
- * Run the dashboard first, then run this class as a Java Application
+ * Start the dashboard first, then run this as a Java Application
  *
  * Jira: SDD-1 - Take in sensor data
  */

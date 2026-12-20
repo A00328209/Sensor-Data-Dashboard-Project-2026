@@ -3,10 +3,10 @@ package com.sensordashboard.alerts;
 import java.io.File;
 
 /*
- * Sends one test email using the settings in email.properties, to check the
- * email server is set up correctly before running the dashboard
+ * Sends a single test email using email.properties, so you can check the
+ * mail settings work before starting the dashboard
  *
- * Run this class as a Java Application
+ * Run it as a Java Application
  *
  * Jira: SDD-5 - Set up email server for notifications
  */

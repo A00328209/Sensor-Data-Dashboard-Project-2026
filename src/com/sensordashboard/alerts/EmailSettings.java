@@ -9,11 +9,10 @@ import java.util.List;
 import java.util.Properties;
 
 /*
- * The settings for the email server, read from email.properties in the
- * project folder
+ * Email server settings, loaded from email.properties in the project folder
  *
- * email.properties holds the email password, so it is not saved in git.
- * Copy email.properties.example to email.properties and fill it in
+ * email.properties has the password in it so it's kept out of git. To set it
+ * up, copy email.properties.example, rename it to email.properties and fill it in
  *
  * Jira: SDD-5 - Set up email server for notifications
  */
@@ -21,7 +20,7 @@ public class EmailSettings {
 
     public static final String FILE_NAME = "email.properties";
 
-    // How the connection to the email server is secured
+    // type of encryption used for the mail server connection
     public enum Security {
         SSL,      // encrypted from the start, normally port 465
         STARTTLS, // starts plain then switches to encrypted, normally port 587
@@ -58,8 +57,8 @@ public class EmailSettings {
         this.to = to;
     }
 
-    // Reads the settings file. Returns null if there is no file, so the
-    // dashboard still runs without email
+    // Loads the settings file. If there isn't one this returns null and the
+    // dashboard just runs without email
     public static EmailSettings load(File file) throws IOException {
         if (!file.exists()) {
             return null;

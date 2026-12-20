@@ -6,12 +6,11 @@ import java.util.Arrays;
 import java.util.List;
 
 /*
- * The fonts used across the dashboard
+ * All the fonts the dashboard uses, in one place
  *
- * ifm's Windows software, such as moneo configure, uses a clean sans serif
- * font with large, bold numbers for live values and small grey captions.
- * Segoe UI is used when it is installed (it is on Windows), otherwise Java's
- * own sans serif font
+ * moneo configure uses a plain sans serif font with big bold numbers for live
+ * values and small grey captions, so we do the same. Uses Segoe UI if it's
+ * installed (it is on Windows), otherwise falls back to Java's sans serif
  *
  * Jira: SDD-6 - Clear and concise UI for live data monitoring
  * Jira: SDD-7 - UI similar to ifm software
@@ -31,7 +30,7 @@ public final class UiFonts {
     private UiFonts() {
     }
 
-    // Returns the first font family that is installed, or Java's sans serif font
+    // first font in the list that's actually installed, or Java's default sans serif
     private static String pickFamily(String... wanted) {
         List<String> installed = Arrays.asList(
                 GraphicsEnvironment.getLocalGraphicsEnvironment().getAvailableFontFamilyNames());

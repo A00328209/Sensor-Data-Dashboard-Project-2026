@@ -8,11 +8,10 @@ import com.sensordashboard.alerts.ThresholdMonitor;
 import com.sensordashboard.data.SensorDataStore;
 
 /*
- * A traffic light showing whether the chosen sensor is within its limits,
- * like the traffic light widget on an ifm moneo dashboard
+ * Traffic light for the selected sensor, like the one in moneo
  *
- * Green: within the limits. Amber: close to a limit. Red: outside a limit.
- * All lights are off while there is no data or no limits are set
+ * green = within limits, amber = close to a limit, red = outside a limit.
+ * All three stay off if there's no data yet or no limits are set
  *
  * Jira: SDD-6 - Clear and concise UI for live data monitoring
  * Jira: SDD-7 - UI similar to ifm software
@@ -34,7 +33,7 @@ public class StatusLight extends LiveWidget {
         Status status = status();
         Status[] lights = {Status.OUTSIDE, Status.WARNING, Status.OK};
 
-        // Three lamps in a row, only the current one lit
+        // three lights in a row, only the current one is lit
         int size = 22;
         int gap = 8;
         int x = 14;

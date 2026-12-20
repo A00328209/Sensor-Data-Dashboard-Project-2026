@@ -16,10 +16,10 @@ import javax.net.ssl.SSLSocket;
 import javax.net.ssl.SSLSocketFactory;
 
 /*
- * Sends an email through an SMTP email server, such as Gmail or Outlook
+ * Sends emails through an SMTP server like Gmail or Outlook
  *
- * This talks to the server directly with a socket, the same way the
- * dashboard talks to the sensors, so no extra libraries are needed
+ * It just talks to the server over a socket (same idea as the sensor
+ * connections) so we don't need any extra libraries
  *
  * Jira: SDD-5 - Set up email server for notifications
  */
@@ -45,7 +45,7 @@ public class SmtpClient {
             if (settings.getSecurity() == EmailSettings.Security.STARTTLS) {
                 command("STARTTLS", 220);
                 upgradeToTls();
-                hello(); // the server must be greeted again once encrypted
+                hello(); // have to say hello again after switching to TLS
             }
 
             if (settings.needsLogin()) {
@@ -80,7 +80,7 @@ public class SmtpClient {
         openStreams();
     }
 
-    // Wraps the plain connection in an encrypted one after STARTTLS
+    // after STARTTLS, swap the plain socket for an encrypted one
     private void upgradeToTls() throws IOException {
         SSLSocketFactory factory = (SSLSocketFactory) SSLSocketFactory.getDefault();
         SSLSocket tls = (SSLSocket) factory.createSocket(socket, settings.getHost(), settings.getPort(), true);
@@ -108,8 +108,8 @@ public class SmtpClient {
         out.flush();
     }
 
-    // Reads the server's reply. A reply can be several lines like "250-..."
-    // and the last line has a space after the code, like "250 OK"
+    // Reads a reply from the server. Replies can be several lines ("250-...")
+    // and the last one has a space after the code instead ("250 OK")
     private void expect(int expectedCode) throws IOException {
         String line;
         StringBuilder reply = new StringBuilder();

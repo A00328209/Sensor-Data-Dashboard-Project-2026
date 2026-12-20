@@ -9,15 +9,15 @@ import com.sensordashboard.model.SensorReading;
 import com.sensordashboard.model.Threshold;
 
 /*
- * Checks every new reading against the limits the user set for that sensor
- * and sends a notification when a reading goes outside the allowed range
+ * Checks each new reading against the limits set for that sensor and sends
+ * a notification if it goes out of range
  *
- * Only one notification is sent when a sensor goes out of range, not one for
- * every reading, and another one is sent when it comes back into range.
- * This stops the user (and later their inbox) being flooded with alerts
+ * You only get one notification when a sensor goes out of range (not one per
+ * reading) and one more when it comes back. Otherwise you'd get spammed,
+ * especially with emails turned on
  *
- * Readings are checked on the network threads and limits are set from the
- * window, so the methods are synchronized
+ * Readings come in on the network threads but limits are set from the
+ * window, which is why the methods are synchronized
  *
  * Jira: SDD-4 - Limits and thresholds for live sensor readings
  */
@@ -31,21 +31,21 @@ public class ThresholdMonitor {
         notifiers.add(notifier);
     }
 
-    // Sets the limits for one sensor, or removes them if threshold is null
+    // set the limits for a sensor, passing null clears them
     public synchronized void setThreshold(String sensorKey, Threshold threshold) {
         if (threshold == null) {
             thresholds.remove(sensorKey);
         } else {
             thresholds.put(sensorKey, threshold);
         }
-        outOfRange.remove(sensorKey); // check the next reading against the new limits
+        outOfRange.remove(sensorKey); // start fresh with the new limits
     }
 
     public synchronized Threshold getThreshold(String sensorKey) {
         return thresholds.get(sensorKey);
     }
 
-    // Called for every new reading
+    // called every time a reading comes in
     public synchronized void check(SensorReading reading) {
         String key = reading.getSensorKey();
         Threshold threshold = thresholds.get(key);

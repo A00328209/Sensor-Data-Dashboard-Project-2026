@@ -11,11 +11,11 @@ import com.sensordashboard.data.SensorDataStore;
 import com.sensordashboard.model.SensorReading;
 
 /*
- * Waits for devices to connect
- * over the network and send readings, one per line
+ * Listens for devices connecting over the network and reads what they send,
+ * one reading per line
  *
- * Each device gets its own thread, so several devices can send data at once
- * Every reading is also checked against the limits the user has set
+ * Every device gets its own thread so a few can send at the same time.
+ * Each reading also gets checked against the user's limits
  *
  * Jira: SDD-1 - Take in sensor data
  * Jira: SDD-4 - Limits and thresholds for live sensor readings
@@ -32,7 +32,7 @@ public class SensorServer {
         this.monitor = monitor;
     }
 
-    // Starts listening in the background
+    // start listening on a background thread
     public void start() {
         new Thread(this::acceptDevices).start();
     }
@@ -51,7 +51,7 @@ public class SensorServer {
         }
     }
 
-    // Reads lines from one device until it disconnects
+    // keep reading lines from a device until it disconnects
     private void readFromDevice(Socket device) {
         System.out.println("Device connected: " + device.getInetAddress().getHostAddress());
         try (BufferedReader in = new BufferedReader(new InputStreamReader(device.getInputStream()))) {

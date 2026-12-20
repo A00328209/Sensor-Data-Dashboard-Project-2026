@@ -14,19 +14,17 @@ import com.sensordashboard.model.SensorReading;
 import com.sensordashboard.model.Threshold;
 
 /*
- * A half circle gauge for the chosen sensor, like the gauge widget on an ifm
- * moneo dashboard
+ * Half circle gauge for the selected sensor, based on the gauge widget in moneo
  *
- * The scale covers the recent readings and the limits. The part of the scale
- * between the limits is green and the parts outside them are red, and the
- * orange needle points at the latest value
+ * The scale covers the recent readings plus the limits. Between the limits is
+ * green, outside them is red, and the orange needle shows the latest value
  *
  * Jira: SDD-6 - Clear and concise UI for live data monitoring
  * Jira: SDD-7 - UI similar to ifm software
  */
 public class GaugePanel extends LiveWidget {
 
-    private static final int RECENT = 60; // readings used to choose the scale
+    private static final int RECENT = 60; // how many readings to use when picking the scale
 
     public GaugePanel(SensorDataStore store, ThresholdMonitor monitor) {
         super(store, monitor);
@@ -45,7 +43,7 @@ public class GaugePanel extends LiveWidget {
             return;
         }
 
-        // Scale: recent readings and limits, with a little space either side
+        // work out the scale from the recent readings and limits, plus a bit of padding
         Threshold threshold = threshold();
         Double low = threshold != null ? threshold.getLow(displayUnit) : null;
         Double high = threshold != null ? threshold.getHigh(displayUnit) : null;
@@ -68,14 +66,14 @@ public class GaugePanel extends LiveWidget {
         min -= padding;
         max += padding;
 
-        // Size and centre of the half circle
+        // where the half circle goes and how big it is
         int thickness = 14;
         int radius = Math.min((getWidth() - 40) / 2, getHeight() - top - 40);
         int cx = getWidth() / 2;
         int cy = top + radius + 10;
         double box = radius * 2.0;
 
-        // Coloured bands: red below the low limit, green between, red above the high limit
+        // red below the low limit, green in between, red above the high limit
         double greenFrom = low != null ? low : min;
         double greenTo = high != null ? high : max;
         g2.setStroke(new BasicStroke(thickness, BasicStroke.CAP_BUTT, BasicStroke.JOIN_MITER));
@@ -83,7 +81,7 @@ public class GaugePanel extends LiveWidget {
         drawBand(g2, cx, cy, box, min, max, greenFrom, greenTo, threshold != null ? theme.ok : theme.grid);
         drawBand(g2, cx, cy, box, min, max, greenTo, max, theme.limit);
 
-        // Needle pointing at the latest value
+        // the needle
         double value = toDisplayUnit(readings.get(readings.size() - 1));
         double angle = Math.toRadians(angleFor(value, min, max));
         int needle = radius - thickness;
@@ -92,7 +90,7 @@ public class GaugePanel extends LiveWidget {
         g2.drawLine(cx, cy, cx + (int) (Math.cos(angle) * needle), cy - (int) (Math.sin(angle) * needle));
         g2.fillOval(cx - 5, cy - 5, 10, 10);
 
-        // Scale ends and the value under the needle
+        // min/max labels at each end, and the value under the needle
         g2.setFont(UiFonts.SMALL);
         g2.setColor(theme.secondaryText);
         g2.drawString(String.format("%.1f", min), cx - radius - 4, cy + 16);
@@ -103,7 +101,7 @@ public class GaugePanel extends LiveWidget {
         drawCentred(g2, String.format("%.2f", value) + " " + unitLabel(readings.get(0)), cy + 22);
     }
 
-    // Draws the part of the scale from one value to another in a colour
+    // colours in part of the scale, from one value to another
     private void drawBand(Graphics2D g2, int cx, int cy, double box, double min, double max,
             double from, double to, Color color) {
         if (to <= from) {
@@ -115,7 +113,7 @@ public class GaugePanel extends LiveWidget {
         g2.draw(new Arc2D.Double(cx - box / 2, cy - box / 2, box, box, end, start - end, Arc2D.OPEN));
     }
 
-    // 180 degrees is the left end of the scale (min) and 0 degrees the right end (max)
+    // 180 degrees = left end (min), 0 degrees = right end (max)
     private static double angleFor(double value, double min, double max) {
         double fraction = Math.max(0, Math.min(1, (value - min) / (max - min)));
         return 180 - fraction * 180;

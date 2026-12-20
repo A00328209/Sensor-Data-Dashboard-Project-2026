@@ -7,13 +7,13 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 /*
- * Emails the user when a reading goes outside the limits they set, and again
- * when it comes back within them
+ * Sends an email when a reading goes outside the limits, and another one
+ * when it's back to normal
  *
- * Sending an email can take a few seconds, so emails are sent one at a time
- * on their own thread. This way the sensors and the graph are never held up
- * waiting for the email server. If an email fails the error is printed and
- * the dashboard keeps running
+ * Emails can take a few seconds to send so they go out one at a time on a
+ * separate thread, otherwise the graph and the sensors would freeze while
+ * waiting on the mail server. If sending fails we just print the error and
+ * carry on
  *
  * Jira: SDD-5 - Set up email server for notifications
  */
@@ -22,7 +22,7 @@ public class EmailNotifier implements Notifier {
     private final EmailSettings settings;
     private final ExecutorService sender = Executors.newSingleThreadExecutor(runnable -> {
         Thread thread = new Thread(runnable, "email-sender");
-        thread.setDaemon(true); // do not keep the program open after the window closes
+        thread.setDaemon(true); // so this thread doesn't stop the program closing
         return thread;
     });
 

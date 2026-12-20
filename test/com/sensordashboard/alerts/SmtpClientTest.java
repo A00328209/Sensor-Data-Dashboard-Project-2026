@@ -15,7 +15,7 @@ import org.junit.Before;
 import org.junit.Test;
 
 /*
- * Checks the SmtpClient talks to an email server correctly, using a pretend
+ * Tests that SmtpClient talks to the mail server properly. Uses the fake
  * server so no real emails are sent
  *
  * Jira: SDD-5 - Set up email server for notifications

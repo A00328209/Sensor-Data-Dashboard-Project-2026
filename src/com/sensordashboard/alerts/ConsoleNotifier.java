@@ -1,7 +1,7 @@
 package com.sensordashboard.alerts;
 
 /*
- * Prints alerts to the console, useful for testing and keeping a log
+ * Just prints alerts to the console. Handy when testing, and it doubles as a log
  *
  * Jira: SDD-4 - Limits and thresholds for live sensor readings
  */

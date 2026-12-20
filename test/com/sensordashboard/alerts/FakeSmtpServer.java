@@ -15,9 +15,9 @@ import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 
 /*
- * A pretend email server for the tests. It answers like a real SMTP server,
- * remembers every line the dashboard sends and keeps each email it receives,
- * so the tests can check them without sending real emails
+ * Fake email server for the tests. It replies like a real SMTP server and
+ * keeps track of every line and email it gets, so the tests can check them
+ * without actually sending anything
  *
  * Jira: SDD-5 - Set up email server for notifications
  */

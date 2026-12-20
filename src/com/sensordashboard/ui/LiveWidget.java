@@ -15,11 +15,10 @@ import com.sensordashboard.model.Threshold;
 import com.sensordashboard.model.Unit;
 
 /*
- * Base class for the parts of the dashboard that show live data for the
- * chosen sensor: the graph and the value, gauge and status tiles
+ * Shared code for everything that shows live data for the selected sensor
+ * (the graph and the value, gauge and status tiles)
  *
- * Each one redraws every second so new readings appear automatically, and
- * draws itself in the current theme's colours
+ * They all redraw once a second and use the current theme's colours
  *
  * Jira: SDD-6 - Clear and concise UI for live data monitoring
  */
@@ -50,29 +49,29 @@ public abstract class LiveWidget extends JPanel {
         repaint();
     }
 
-    // The latest readings for the chosen sensor, oldest first, at most max of them
+    // up to max of the newest readings, oldest first
     protected List<SensorReading> latestReadings(int max) {
         List<SensorReading> all = store.getReadings(sensorKey);
         return all.subList(Math.max(0, all.size() - max), all.size());
     }
 
-    // The newest reading for the chosen sensor, or null if there is none yet
+    // newest reading, or null if nothing has come in yet
     protected SensorReading latestReading() {
         List<SensorReading> latest = latestReadings(1);
         return latest.isEmpty() ? null : latest.get(0);
     }
 
-    // The limits for the chosen sensor (null if none are set)
+    // this sensor's limits (null if none)
     protected Threshold threshold() {
         return sensorKey != null ? monitor.getThreshold(sensorKey) : null;
     }
 
-    // The unit shown next to values, e.g. "°C"
+    // unit label shown next to values, e.g. "°C"
     protected String unitLabel(SensorReading reading) {
         return displayUnit != null ? displayUnit.toString() : reading.getUnit();
     }
 
-    // Converts a reading into the chosen unit, if the units are compatible
+    // convert a reading to the selected unit (if it can be converted)
     protected double toDisplayUnit(SensorReading reading) {
         Unit sourceUnit = Unit.fromCode(reading.getUnit());
         if (sourceUnit == null || displayUnit == null) {
@@ -81,7 +80,7 @@ public abstract class LiveWidget extends JPanel {
         return sourceUnit.convert(reading.getValue(), displayUnit);
     }
 
-    // How the latest reading compares with the limits, like a traffic light
+    // traffic light status for the latest reading
     protected Status status() {
         SensorReading reading = sensorKey != null ? latestReading() : null;
         if (reading == null) {
@@ -94,7 +93,7 @@ public abstract class LiveWidget extends JPanel {
         if (threshold.isOutside(reading)) {
             return Status.OUTSIDE;
         }
-        // Warn when the value is within 10% of the limit range from a limit
+        // amber if we're within 10% of a limit
         double value = toDisplayUnit(reading);
         Double low = threshold.getLow(displayUnit);
         Double high = threshold.getHigh(displayUnit);
@@ -105,8 +104,8 @@ public abstract class LiveWidget extends JPanel {
         return nearLow || nearHigh ? Status.WARNING : Status.OK;
     }
 
-    // Draws the rounded tile background with its caption in the top left
-    // Returns the y position where the tile's content can start
+    // draws the rounded tile background and the caption in the top left,
+    // and returns the y where the tile's content should start
     protected int drawTile(Graphics2D g2, String caption) {
         int w = getWidth() - 1;
         int h = getHeight() - 1;
@@ -120,7 +119,7 @@ public abstract class LiveWidget extends JPanel {
         return 28;
     }
 
-    // Draws text centred across the widget
+    // draw text centred horizontally
     protected void drawCentred(Graphics2D g2, String text, int y) {
         int x = (getWidth() - g2.getFontMetrics().stringWidth(text)) / 2;
         g2.drawString(text, x, y);
